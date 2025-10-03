@@ -5,11 +5,15 @@ encoder:
   # api_key: "YOUR_OPENAI_API_KEY"
   # api_base: "YOUR_OPENAI_BASE_URL"
   # --- huggingface
-  type: huggingface
+  # type: huggingface
   # model_name: "Qwen/Qwen3-Embedding-0.6B"
   # model_name: "BAAI/bge-large-zh-v1.5"
-  model_name: "BAAI/bge-base-zh-v1.5"
-  device: "cuda"
+  # model_name: "BAAI/bge-base-zh-v1.5"
+  # device: "cuda"
+  # --- fastembed
+  type: fastembed
+  model_name: "BAAI/bge-small-zh-v1.5"
+
 index:
   type: memory # 可选: memory, qdrant
 opentelemetry:

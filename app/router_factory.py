@@ -38,7 +38,8 @@ def create_router(config: dict, routes_data: list):
             ),
         )
     elif encoder_type == "fastembed":
-        encoder = FastEmbedEncoder()
+        model_name = encoder_config.get("model_name")
+        encoder = FastEmbedEncoder(name=model_name)
     else:
         raise ValueError(f"Unsupported encoder type: {encoder_type}")
 
