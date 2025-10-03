@@ -47,7 +47,7 @@ A FastAPI-based server for language query classification using `semantic-router`
 Use `uvicorn` to run the FastAPI application:
 
 ```bash
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 ```
 
 The server will be available at `http://127.0.0.1:8000`.

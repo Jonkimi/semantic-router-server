@@ -1,8 +1,15 @@
 router_mode: hybrid # 可选: semantic, hybrid
 encoder:
-  type: openai # 可选: openai, fastembed
+  # --- openai
+  # type: openai # 可选: openai, fastembed
   # api_key: "YOUR_OPENAI_API_KEY"
   # api_base: "YOUR_OPENAI_BASE_URL"
+  # --- huggingface
+  type: huggingface
+  # model_name: "Qwen/Qwen3-Embedding-0.6B"
+  # model_name: "BAAI/bge-large-zh-v1.5"
+  model_name: "BAAI/bge-base-zh-v1.5"
+  device: "cuda"
 index:
   type: memory # 可选: memory, qdrant
 opentelemetry:

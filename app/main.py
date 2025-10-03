@@ -12,9 +12,9 @@ from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry import trace
 
-from config_loader import load_config, load_routes
-from router_factory import create_router
-from schemas import QueryRequest, QueryResponse
+from .config_loader import load_config, load_routes
+from .router_factory import create_router
+from .schemas import QueryRequest, QueryResponse
 
 # App state to hold the router instance
 app_state = {}
@@ -101,5 +101,5 @@ if __name__ == "__main__":
     import uvicorn
 
     uvicorn.run(
-        "main:app", host="0.0.0.0", port=int(os.getenv("PORT", 8000)), reload=True
+        "app.main:app", host="0.0.0.0", port=int(os.getenv("PORT", 8000)), reload=True
     )
