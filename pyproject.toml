@@ -8,4 +8,12 @@ dependencies = [
     "fastapi>=0.118.0",
     "semantic-router>=0.1.11",
     "uvicorn>=0.37.0",
+    "pyyaml>=6.0.1",
+    "opentelemetry-distro>=0.43b0",
+    "opentelemetry-instrumentation-fastapi>=0.43b0",
+    # Optional: Enable Qdrant for persistent vector storage
+    # "qdrant-client>=1.7.0",
+    # Optional: Enable local embedding model support
+    # "fastembed>=0.2.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.37.0",
 ]

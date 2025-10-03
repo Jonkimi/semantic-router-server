@@ -1,0 +1,10 @@
+router_mode: semantic # 可选: semantic, hybrid
+encoder:
+  type: openai # 可选: openai, fastembed
+  # api_key: "YOUR_OPENAI_API_KEY"
+  # api_base: "YOUR_OPENAI_BASE_URL"
+index:
+  type: memory # 可选: memory, qdrant
+opentelemetry:
+  enabled: false
+  exporter_endpoint: "http://localhost:4318/v1/traces"
