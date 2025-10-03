@@ -67,8 +67,8 @@ async def query_endpoint(request: QueryRequest):
     if not router:
         raise HTTPException(status_code=503, detail="Router is not available.")
 
-    result = router(request.text)
-
+    result = router(request.text, limit=2)
+    print(result)
     # Handle both single and multiple route choices
     if isinstance(result, list):
         best_choice = (

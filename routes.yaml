@@ -19,3 +19,17 @@ routes:
       - "what are the tech news in the US?"
       - "I'm interested in learning about llama 2"
       - "tell me about the latest AI models"
+  - name: rag_query
+    utterances:
+      - "车场"
+      - "巡检"
+      - "工单统计"
+  - name: 质控报告
+    utterances:
+      - "质控报告"
+  - name: 质控子报告
+    utterances:
+      - "后勤质控报告"
+      - "临床质控报告"
+      - "能耗质控报告"
+      - "专项检查质控报告"

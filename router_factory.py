@@ -1,6 +1,6 @@
 import os
 from semantic_router import Route
-from semantic_router.encoders import OpenAIEncoder, FastEmbedEncoder
+from semantic_router.encoders import OpenAIEncoder, FastEmbedEncoder, BM25Encoder
 from semantic_router.index.qdrant import QdrantIndex
 from semantic_router.index.local import LocalIndex
 from semantic_router.routers import SemanticRouter, HybridRouter
@@ -53,6 +53,12 @@ def create_router(config: dict, routes_data: list):
             raise ValueError(
                 "HybridRouter currently only supports in-memory index (set index.type to 'memory')."
             )
-        return HybridRouter(encoder=encoder, routes=routes)
+        return HybridRouter(
+            encoder=encoder,
+            sparse_encoder=BM25Encoder(),
+            routes=routes,
+            alpha=0.3,
+            auto_sync="local",
+        )
     else:
         raise ValueError(f"Unsupported router_mode: {router_mode}")
