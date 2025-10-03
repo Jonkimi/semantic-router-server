@@ -1,4 +1,5 @@
 import os
+import time
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse
@@ -63,6 +64,7 @@ async def root():
 
 @app.post("/query", response_model=QueryResponse)
 async def query_endpoint(request: QueryRequest):
+    start_time = time.time()
     router = app_state.get("router")
     if not router:
         raise HTTPException(status_code=503, detail="Router is not available.")
@@ -77,13 +79,21 @@ async def query_endpoint(request: QueryRequest):
     else:
         best_choice = result
 
+    processing_time = time.time() - start_time
+
     if not best_choice:
-        return QueryResponse(route=None, input=request.text, score=None)
+        return QueryResponse(
+            route=None,
+            input=request.text,
+            score=None,
+            processing_time=processing_time,
+        )
 
     return QueryResponse(
         route=getattr(best_choice, "name", None),
         input=request.text,
         score=getattr(best_choice, "similarity_score", None),
+        processing_time=processing_time,
     )
 
 
