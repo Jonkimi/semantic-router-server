@@ -3,14 +3,13 @@ import time
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import JSONResponse
+from opentelemetry.trace import Span
+import json
 
-# OpenTelemetry auto-instrumentation
+# from langfuse.fastapi import LangfuseMiddleware
+from langfuse import observe, get_client, Langfuse
+
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-from opentelemetry.sdk.resources import SERVICE_NAME, Resource
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-from opentelemetry import trace
 
 from .config_loader import load_config, load_routes
 from .router_factory import create_router
@@ -18,6 +17,8 @@ from .schemas import QueryRequest, QueryResponse
 
 # App state to hold the router instance
 app_state = {}
+
+langfuse = None
 
 
 @asynccontextmanager
@@ -33,24 +34,18 @@ async def lifespan(app: FastAPI):
     )
     app_state["router"] = create_router(config, routes_data)
 
-    # Setup OpenTelemetry Tracing
-    setup_tracing(config)
-
+    # Flush events in short-lived applications
+    langfuse_config = config.get("langfuse", {})
+    langfuse = Langfuse(
+        secret_key=langfuse_config.get("secret_key"),
+        public_key=langfuse_config.get("public_key"),
+        host=langfuse_config.get("host"),
+    )
+    app_state["langfuse"] = langfuse
     yield
 
     # Clean up resources on shutdown
     app_state.clear()
-
-
-def setup_tracing(config: dict):
-    otel_cfg = config.get("opentelemetry", {})
-    if otel_cfg.get("enabled", False):
-        endpoint = otel_cfg.get("exporter_endpoint", "http://localhost:4318/v1/traces")
-        resource = Resource(attributes={SERVICE_NAME: "semantic-router-server"})
-        provider = TracerProvider(resource=resource)
-        processor = BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint))
-        provider.add_span_processor(processor)
-        trace.set_tracer_provider(provider)
 
 
 app = FastAPI(title="Semantic Router Server", lifespan=lifespan)
@@ -64,6 +59,10 @@ async def root():
 
 @app.post("/query", response_model=QueryResponse)
 async def query_endpoint(request: QueryRequest):
+
+    get_client().update_current_trace(input=request.model_dump_json())
+    get_client().update_current_span(input=request.model_dump_json())
+
     start_time = time.time()
     router = app_state.get("router")
     if not router:
@@ -82,19 +81,22 @@ async def query_endpoint(request: QueryRequest):
     processing_time = time.time() - start_time
 
     if not best_choice:
-        return QueryResponse(
+        response = QueryResponse(
             route=None,
             input=request.text,
             score=None,
             processing_time=processing_time,
         )
-
-    return QueryResponse(
-        route=getattr(best_choice, "name", None),
-        input=request.text,
-        score=getattr(best_choice, "similarity_score", None),
-        processing_time=processing_time,
-    )
+    else:
+        response = QueryResponse(
+            route=getattr(best_choice, "name", None),
+            input=request.text,
+            score=getattr(best_choice, "similarity_score", None),
+            processing_time=processing_time,
+        )
+    get_client().update_current_trace(output=response.model_dump_json())
+    get_client().update_current_span(output=response.model_dump_json())
+    return response
 
 
 if __name__ == "__main__":
